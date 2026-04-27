@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Практична робота №9</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      margin: 5px;
+      padding: 5px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    .task-card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #f9f9f9;
+    }
+    .task-card h3 {
+      margin: 0;
+    }
+    .task-card small {
+      color: #555;
+    }
+    .delete-btn {
+      margin-top: 10px;
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>ToDoList</h1>
+  <form id="taskForm">
+    <input type="text" id="taskName" placeholder="Назва завдання" required>
+    <select id="taskCategory" required>
+      <option value="">Оберіть категорію</option>
+      <option value="Навчання">Навчання</option>
+      <option value="Особисте">Особисте</option>
+    </select>
+    <button type="submit">Додати</button>
+  </form>
+
+  <ul id="taskList"></ul>
+
+  <script>
+    const form = document.getElementById('taskForm');
+    const taskList = document.getElementById('taskList');
+
+    // Завантаження з LocalStorage
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = 'task-card';
+        li.innerHTML = `
+          <h3>${task.name}</h3>
+          <p>Категорія: ${task.category}</p>
+          <small>Створено: ${task.time}</small><br>
+          <button class="delete-btn" onclick="deleteTask(${index})">Видалити</button>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('taskName').value;
+      const category = document.getElementById('taskCategory').value;
+      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      tasks.push({ name, category, time });
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+      renderTasks();
+      form.reset();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
